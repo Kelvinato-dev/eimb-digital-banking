@@ -1,0 +1,51 @@
+import { CURRENCY } from "@/config/app";
+
+const fmt = new Intl.NumberFormat(CURRENCY.locale, {
+  style: "currency",
+  currency: CURRENCY.code,
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2,
+});
+
+/** Amounts are stored in kobo (integer minor units) to avoid float drift. */
+export function money(kobo: number, opts?: { sign?: boolean }) {
+  const s = fmt.format(Math.abs(kobo) / 100).replace("NGN", CURRENCY.symbol);
+  if (opts?.sign) return (kobo < 0 ? "−" : "+") + s;
+  return kobo < 0 ? "−" + s : s;
+}
+
+export const toKobo = (naira: number) => Math.round(naira * 100);
+
+export function parseAmount(input: string): number | null {
+  const clean = input.replace(/[,\s₦]/g, "");
+  if (!/^\d+(\.\d{1,2})?$/.test(clean)) return null;
+  return toKobo(Number(clean));
+}
+
+export function dateTime(iso: string) {
+  return new Date(iso).toLocaleString("en-GB", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+}
+export function dateShort(iso: string) {
+  return new Date(iso).toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" });
+}
+export function relative(iso: string) {
+  const diff = Date.now() - new Date(iso).getTime();
+  const m = Math.round(diff / 60000);
+  if (m < 1) return "just now";
+  if (m < 60) return `${m}m ago`;
+  const h = Math.round(m / 60);
+  if (h < 24) return `${h}h ago`;
+  const d = Math.round(h / 24);
+  if (d < 30) return `${d}d ago`;
+  return dateShort(iso);
+}
+
+export const maskAccount = (n: string) => `•••• ${n.slice(-4)}`;
+export const initials = (name: string) =>
+  name.split(" ").filter(Boolean).slice(0, 2).map((p) => p[0]!.toUpperCase()).join("");
