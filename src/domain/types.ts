@@ -10,7 +10,7 @@ export interface User {
   role: Role;
   fullName: string;
   email: string;
-  phone?: string;
+  phone?: string | undefined;
   status: UserStatus;
   createdAt: string;
   /** Demo-only salted SHA-256 digest. Replaced by Supabase Auth; never a real credential store. */
@@ -55,11 +55,11 @@ export interface Transaction {
   amount: number;
   status: TxnStatus;
   description: string;
-  counterparty?: string;
-  counterpartyAccount?: string;
+  counterparty?: string | undefined;
+  counterpartyAccount?: string | undefined;
   createdAt: string;
-  balanceAfter?: number;
-  meta?: Record<string, string>;
+  balanceAfter?: number | undefined;
+  meta?: Record<string, string> | undefined;
 }
 
 export interface SavingsGoal {
@@ -70,7 +70,7 @@ export interface SavingsGoal {
   target: number;
   balance: number;
   createdAt: string;
-  targetDate?: string;
+  targetDate?: string | undefined;
   /** Last fully accrued monthly period, "YYYY-MM". */
   lastAccruedPeriod: string;
   accruedInterest: number;
@@ -111,11 +111,11 @@ export interface PaymentRequest {
   description: string;
   status: RequestStatus;
   createdAt: string;
-  reviewedAt?: string;
-  reviewedBy?: string;
-  decisionReason?: string;
+  reviewedAt?: string | undefined;
+  reviewedBy?: string | undefined;
+  decisionReason?: string | undefined;
   /** Reference of the simulated credit posted on approval, if any. */
-  creditReference?: string;
+  creditReference?: string | undefined;
 }
 
 export interface Notification {
@@ -143,12 +143,12 @@ export interface AuditLog {
   event: AuditEvent;
   actorId: string;
   actorName: string;
-  targetUserId?: string;
-  targetAccountId?: string;
-  reason?: string;
-  reference?: string;
-  amount?: number;
-  details?: string;
+  targetUserId?: string | undefined;
+  targetAccountId?: string | undefined;
+  reason?: string | undefined;
+  reference?: string | undefined;
+  amount?: number | undefined;
+  details?: string | undefined;
   createdAt: string;
 }
 

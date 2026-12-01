@@ -48,7 +48,7 @@ export function AppShell({ user, nav, mobileNav, children, areaLabel, notifTo, u
   const navigate = useNavigate();
   const signOut = () => { authService.signOut(); toast("Signed out of demo"); navigate({ to: "/login" }); };
 
-  const NavList = ({ onNav }: { onNav?: () => void }) => (
+  const NavList = ({ onNav }: { onNav?: (() => void) | undefined }) => (
     <nav className="flex flex-col gap-0.5" aria-label={areaLabel}>
       {nav.map((n) => (
         <Link key={n.to} to={n.to} onClick={onNav} activeOptions={{ exact: n.exact ?? false }}
@@ -61,7 +61,7 @@ export function AppShell({ user, nav, mobileNav, children, areaLabel, notifTo, u
     </nav>
   );
 
-  const SideContent = ({ onNav }: { onNav?: () => void }) => (
+  const SideContent = ({ onNav }: { onNav?: (() => void) | undefined }) => (
     <div className="flex h-full flex-col bg-sidebar p-4 text-sidebar-foreground">
       <div className="mb-1 px-2 py-2"><Logo inverted /></div>
       <p className="mb-5 px-2 text-[10px] font-semibold uppercase tracking-[0.2em] text-sidebar-muted">{areaLabel}</p>
