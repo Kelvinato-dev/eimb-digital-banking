@@ -5,7 +5,7 @@ import { BRAND } from "@/config/app";
 import type { LucideIcon } from "lucide-react";
 import { Inbox } from "lucide-react";
 
-export function Logo({ className, inverted }: { className?: string; inverted?: boolean }) {
+export function Logo({ className, inverted }: { className?: string | undefined; inverted?: boolean | undefined }) {
   return (
     <span className={cn("inline-flex items-center gap-2.5 font-display font-bold tracking-tight", className)}>
       <span className={cn("relative grid size-8 place-items-center rounded-lg", inverted ? "bg-brass" : "bg-primary")}>
@@ -19,7 +19,7 @@ export function Logo({ className, inverted }: { className?: string; inverted?: b
   );
 }
 
-export function Money({ value, hidden, sign, className }: { value: number; hidden?: boolean; sign?: boolean; className?: string }) {
+export function Money({ value, hidden, sign, className }: { value: number; hidden?: boolean | undefined; sign?: boolean | undefined; className?: string | undefined }) {
   return <span className={cn("tabular", className)}>{hidden ? "₦ ••••••" : money(value, { sign })}</span>;
 }
 
@@ -36,7 +36,7 @@ const STATUS_STYLE: Record<string, string> = {
   reversed: "bg-muted text-muted-foreground",
   cancelled: "bg-muted text-muted-foreground",
 };
-export function StatusBadge({ status, className }: { status: string; className?: string }) {
+export function StatusBadge({ status, className }: { status: string; className?: string | undefined }) {
   return (
     <span className={cn("inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-xs font-semibold capitalize", STATUS_STYLE[status] ?? "bg-muted text-muted-foreground", className)}>
       <span className="size-1.5 rounded-full bg-current" />
@@ -45,7 +45,7 @@ export function StatusBadge({ status, className }: { status: string; className?:
   );
 }
 
-export function PageHeader({ title, description, actions }: { title: string; description?: ReactNode; actions?: ReactNode }) {
+export function PageHeader({ title, description, actions }: { title: string; description?: ReactNode | undefined; actions?: ReactNode | undefined }) {
   return (
     <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
       <div>
@@ -57,7 +57,7 @@ export function PageHeader({ title, description, actions }: { title: string; des
   );
 }
 
-export function Panel({ title, action, children, className }: { title?: ReactNode; action?: ReactNode; children: ReactNode; className?: string }) {
+export function Panel({ title, action, children, className }: { title?: ReactNode | undefined; action?: ReactNode | undefined; children: ReactNode; className?: string | undefined }) {
   return (
     <section className={cn("surface p-5", className)}>
       {(title || action) && (
@@ -71,7 +71,7 @@ export function Panel({ title, action, children, className }: { title?: ReactNod
   );
 }
 
-export function StatCard({ label, value, hint, icon: Icon, tone = "default" }: { label: string; value: ReactNode; hint?: ReactNode; icon?: LucideIcon; tone?: "default" | "success" | "warning" | "destructive" }) {
+export function StatCard({ label, value, hint, icon: Icon, tone = "default" }: { label: string; value: ReactNode; hint?: ReactNode | undefined; icon?: LucideIcon | undefined; tone?: "default" | "success" | "warning" | "destructive" | undefined }) {
   const toneCls = { default: "bg-primary-soft text-primary", success: "bg-success-soft text-success", warning: "bg-warning-soft text-warning", destructive: "bg-destructive-soft text-destructive" }[tone];
   return (
     <div className="surface p-5">
@@ -85,7 +85,7 @@ export function StatCard({ label, value, hint, icon: Icon, tone = "default" }: {
   );
 }
 
-export function EmptyState({ title, body, icon: Icon = Inbox, action }: { title: string; body?: string; icon?: LucideIcon; action?: ReactNode }) {
+export function EmptyState({ title, body, icon: Icon = Inbox, action }: { title: string; body?: string | undefined; icon?: LucideIcon | undefined; action?: ReactNode | undefined }) {
   return (
     <div className="flex flex-col items-center justify-center rounded-xl border border-dashed px-6 py-12 text-center">
       <span className="grid size-12 place-items-center rounded-full bg-muted text-muted-foreground"><Icon className="size-5" /></span>
@@ -96,11 +96,11 @@ export function EmptyState({ title, body, icon: Icon = Inbox, action }: { title:
   );
 }
 
-export function SimLabel({ children = "Simulated" }: { children?: ReactNode }) {
+export function SimLabel({ children = "Simulated" }: { children?: ReactNode | undefined }) {
   return <span className="rounded-md border border-dashed border-brass/60 bg-accent px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-accent-foreground">{children}</span>;
 }
 
-export function FieldError({ children }: { children?: ReactNode }) {
+export function FieldError({ children }: { children?: ReactNode | undefined }) {
   if (!children) return null;
   return <p role="alert" className="mt-1.5 text-xs font-medium text-destructive">{children}</p>;
 }

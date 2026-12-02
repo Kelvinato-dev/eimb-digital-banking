@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useMemo, useState, type MouseEventHandler, type ReactNode } from "react";
 import { ArrowDownLeft, ArrowUpRight, PiggyBank, Percent, CreditCard, ShieldCheck, Banknote, Search, X, FileCheck2 } from "lucide-react";
 import type { Transaction, TxnType } from "@/domain/types";
 import { useDb } from "@/data/store";
@@ -16,7 +16,7 @@ const ICON: Record<TxnType, typeof ArrowUpRight> = {
   interest: Percent, card_payment: CreditCard, admin_adjustment: ShieldCheck, request_credit: FileCheck2,
 };
 
-export function TxnRow({ t, onClick, showOwner }: { t: Transaction; onClick?: () => void; showOwner?: string }) {
+export function TxnRow({ t, onClick, showOwner }: { t: Transaction; onClick?: (() => void) | undefined; showOwner?: string | undefined }) {
   const Icon = t.type === "transfer" && t.direction === "credit" ? ArrowDownLeft : ICON[t.type];
   const credit = t.direction === "credit";
   const muted = t.status !== "completed";
@@ -75,7 +75,7 @@ export function TxnDetailSheet({ txn, onOpenChange }: { txn: Transaction | null;
                 <Dt k="Account" v={acct ? `${acct.name} · ${acct.number}` : "—"} />
                 {txn.counterparty && <Dt k={txn.direction === "debit" ? "To" : "From"} v={`${txn.counterparty}${txn.counterpartyAccount ? ` · ${txn.counterpartyAccount}` : ""}`} />}
                 {txn.balanceAfter !== undefined && txn.status === "completed" && <Dt k="Balance after" v={money(txn.balanceAfter)} />}
-                {txn.meta?.reason && <Dt k="Reason" v={txn.meta.reason} />}
+                {txn.meta?.["reason"] && <Dt k="Reason" v={txn.meta["reason"]} />}
               </dl>
               {legs.length > 1 && (
                 <div>
@@ -106,7 +106,7 @@ export function TxnDetailSheet({ txn, onOpenChange }: { txn: Transaction | null;
   );
 }
 
-function Dt({ k, v }: { k: string; v: React.ReactNode }) {
+function Dt({ k, v }: { k: string; v: ReactNode }) {
   return (
     <div className="min-w-0">
       <dt className="text-xs text-muted-foreground">{k}</dt>
@@ -115,7 +115,7 @@ function Dt({ k, v }: { k: string; v: React.ReactNode }) {
   );
 }
 
-export function TxnFilters({ value, onChange, accounts }: { value: TxnFilter; onChange: (f: TxnFilter) => void; accounts?: { id: string; label: string }[] }) {
+export function TxnFilters({ value, onChange, accounts }: { value: TxnFilter; onChange: (f: TxnFilter) => void; accounts?: { id: string; label: string }[] | undefined }) {
   const set = (p: Partial<TxnFilter>) => onChange({ ...value, ...p });
   const active = !!(value.q || (value.type && value.type !== "all") || (value.status && value.status !== "all") || value.from || value.to || (value.accountId && value.accountId !== "all"));
   return (
@@ -157,7 +157,7 @@ export function TxnFilters({ value, onChange, accounts }: { value: TxnFilter; on
 }
 
 /** Filterable list with detail drawer. */
-export function TxnExplorer({ list, ownerName, accounts, pageSize = 15 }: { list: Transaction[]; ownerName?: (t: Transaction) => string; accounts?: { id: string; label: string }[]; pageSize?: number }) {
+export function TxnExplorer({ list, ownerName, accounts, pageSize = 15 }: { list: Transaction[]; ownerName?: ((t: Transaction) => string) | undefined; accounts?: { id: string; label: string }[] | undefined; pageSize?: number | undefined }) {
   const [filter, setFilter] = useState<TxnFilter>({});
   const [sel, setSel] = useState<Transaction | null>(null);
   const [limit, setLimit] = useState(pageSize);

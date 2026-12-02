@@ -8,7 +8,7 @@ const fmt = new Intl.NumberFormat(CURRENCY.locale, {
 });
 
 /** Amounts are stored in kobo (integer minor units) to avoid float drift. */
-export function money(kobo: number, opts?: { sign?: boolean }) {
+export function money(kobo: number, opts?: { sign?: boolean | undefined }) {
   const s = fmt.format(Math.abs(kobo) / 100).replace("NGN", CURRENCY.symbol);
   if (opts?.sign) return (kobo < 0 ? "−" : "+") + s;
   return kobo < 0 ? "−" + s : s;

@@ -26,12 +26,12 @@ export const accountsService = {
 };
 
 export interface TxnFilter {
-  q?: string;
-  type?: TxnType | "all";
-  status?: TxnStatus | "all";
-  from?: string;
-  to?: string;
-  accountId?: string;
+  q?: string | undefined;
+  type?: TxnType | "all" | undefined;
+  status?: TxnStatus | "all" | undefined;
+  from?: string | undefined;
+  to?: string | undefined;
+  accountId?: string | undefined;
 }
 
 export const transactionsService = {

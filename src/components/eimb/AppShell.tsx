@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react";
+import { useState, type MouseEventHandler, type ReactNode } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import type { LucideIcon } from "lucide-react";
 import { LogOut, Menu, RotateCcw, FlaskConical, Bell } from "lucide-react";
@@ -43,12 +43,12 @@ export function DemoBanner({ user }: { user: User }) {
   );
 }
 
-export function AppShell({ user, nav, mobileNav, children, areaLabel, notifTo, unread = 0 }: { user: User; nav: NavItem[]; mobileNav?: NavItem[]; children: ReactNode; areaLabel: string; notifTo?: string; unread?: number }) {
+export function AppShell({ user, nav, mobileNav, children, areaLabel, notifTo, unread = 0 }: { user: User; nav: NavItem[]; mobileNav?: NavItem[] | undefined; children: ReactNode; areaLabel: string; notifTo?: string | undefined; unread?: number | undefined }) {
   const [open, setOpen] = useState(false);
   const navigate = useNavigate();
   const signOut = () => { authService.signOut(); toast("Signed out of demo"); navigate({ to: "/login" }); };
 
-  const NavList = ({ onNav }: { onNav?: (() => void) | undefined }) => (
+  const NavList = ({ onNav }: { onNav?: MouseEventHandler<HTMLAnchorElement> | undefined }) => (
     <nav className="flex flex-col gap-0.5" aria-label={areaLabel}>
       {nav.map((n) => (
         <Link key={n.to} to={n.to} onClick={onNav} activeOptions={{ exact: n.exact ?? false }}
@@ -61,7 +61,7 @@ export function AppShell({ user, nav, mobileNav, children, areaLabel, notifTo, u
     </nav>
   );
 
-  const SideContent = ({ onNav }: { onNav?: (() => void) | undefined }) => (
+  const SideContent = ({ onNav }: { onNav?: MouseEventHandler<HTMLAnchorElement> | undefined }) => (
     <div className="flex h-full flex-col bg-sidebar p-4 text-sidebar-foreground">
       <div className="mb-1 px-2 py-2"><Logo inverted /></div>
       <p className="mb-5 px-2 text-[10px] font-semibold uppercase tracking-[0.2em] text-sidebar-muted">{areaLabel}</p>
