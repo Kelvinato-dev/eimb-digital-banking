@@ -1,12 +1,18 @@
-import type { Account, DbState, SavingsGoal, Transaction, TxnStatus, TxnType, User } from "@/domain/types";
+﻿import type { Account, DbState, SavingsGoal, Transaction, TxnStatus, TxnType, User } from "@/domain/types";
 import { toKobo } from "@/lib/format";
 import { CURRENCY } from "@/config/app";
 import { periodOf, shiftPeriod } from "@/services/periods";
+// Illustrative conversion for the demo dataset only.
+// Existing seed figures were authored in NGN.
+const DEMO_NGN_PER_USD = 1500;
+const toDemoUsdCents = (ngn: number) =>
+  toKobo(ngn / DEMO_NGN_PER_USD);
+
 
 /**
  * Deterministic demo dataset. Amounts and relationships are fixed; dates are relative
  * to the moment the demo is (re)seeded so the activity always looks recent.
- * Account balances are DERIVED by replaying completed ledger entries — never hand-typed.
+ * Account balances are DERIVED by replaying completed ledger entries â€” never hand-typed.
  */
 export function createSeed(now = new Date()): DbState {
   const day = 86400000;
@@ -47,7 +53,7 @@ export function createSeed(now = new Date()): DbState {
     createdAt: string, reference: string, status: TxnStatus = "completed", extra: Partial<Transaction> = {},
   ) => {
     const a = A(accountId);
-    txns.push({ id: `t_${txns.length + 1}`, reference, accountId, userId: a.userId, direction, type, amount: toKobo(naira), status, description, createdAt, ...extra });
+    txns.push({ id: `t_${txns.length + 1}`, reference, accountId, userId: a.userId, direction, type, amount: toDemoUsdCents(naira), status, description, createdAt, ...extra });
   };
   const transfer = (from: string, to: string, naira: number, desc: string, when: string, status: TxnStatus = "completed") => {
     const r = ref("TRF");
@@ -63,7 +69,7 @@ export function createSeed(now = new Date()): DbState {
   const goal = (key: string, userId: string, name: string, targetNaira: number, created: number, targetDays?: number): SavingsGoal => {
     const g: SavingsGoal = {
       id: `g_${key}`, userId, accountId: accounts.find((a) => a.userId === userId && a.type === "savings")!.id,
-      name, target: toKobo(targetNaira), balance: 0, createdAt: at(created),
+      name, target: toDemoUsdCents(targetNaira), balance: 0, createdAt: at(created),
       targetDate: targetDays ? new Date(now.getTime() + targetDays * day).toISOString() : undefined,
       lastAccruedPeriod: shiftPeriod(thisPeriod, -3), accruedInterest: 0,
     };
@@ -73,15 +79,15 @@ export function createSeed(now = new Date()): DbState {
   const contribute = (g: SavingsGoal, naira: number, when: string) => {
     const r = ref("SAV");
     const cur = accounts.find((a) => a.userId === g.userId && a.type === "current")!;
-    leg(cur.id, "debit", "savings_contribution", naira, `Contribution · ${g.name}`, when, r, "completed", { meta: { goalId: g.id } });
-    leg(g.accountId, "credit", "savings_contribution", naira, `Contribution · ${g.name}`, when, r, "completed", { meta: { goalId: g.id } });
-    g.balance += toKobo(naira);
+    leg(cur.id, "debit", "savings_contribution", naira, `Contribution Â· ${g.name}`, when, r, "completed", { meta: { goalId: g.id } });
+    leg(g.accountId, "credit", "savings_contribution", naira, `Contribution Â· ${g.name}`, when, r, "completed", { meta: { goalId: g.id } });
+    g.balance += toDemoUsdCents(naira);
   };
 
   // --- Adaeze (primary demo customer)
   leg("a_adaeze_cur", "credit", "deposit", 850000, "Opening deposit (simulated)", at(88, 9), ref("DEP"));
-  leg("a_adaeze_cur", "credit", "deposit", 640000, "Salary · Northwind Studio (simulated)", at(58, 8), ref("DEP"));
-  leg("a_adaeze_cur", "credit", "deposit", 640000, "Salary · Northwind Studio (simulated)", at(28, 8), ref("DEP"));
+  leg("a_adaeze_cur", "credit", "deposit", 640000, "Salary Â· Northwind Studio (simulated)", at(58, 8), ref("DEP"));
+  leg("a_adaeze_cur", "credit", "deposit", 640000, "Salary Â· Northwind Studio (simulated)", at(28, 8), ref("DEP"));
   const ga = goal("adaeze_home", "u_adaeze", "Home deposit", 2500000, 85, 300);
   const gb = goal("adaeze_travel", "u_adaeze", "Zanzibar trip", 600000, 60, 120);
   contribute(ga, 300000, at(84, 11));
@@ -95,11 +101,11 @@ export function createSeed(now = new Date()): DbState {
   leg("a_adaeze_cur", "debit", "withdrawal", 50000, "ATM withdrawal (simulated)", at(15, 14), ref("WDL"));
   card("a_adaeze_cur", 27800, "Jumia Online", at(12, 19));
   card("a_adaeze_cur", 15600, "Cafe Neo", at(11, 13), "reversed");
-  transfer("a_tunde_cur", "a_adaeze_cur", 120000, "Rent share — October", at(9, 10));
+  transfer("a_tunde_cur", "a_adaeze_cur", 120000, "Rent share â€” October", at(9, 10));
   card("a_adaeze_cur", 9900, "Netflix", at(7, 6));
   transfer("a_adaeze_cur", "a_chioma_cur", 900000, "Laptop purchase", at(5, 15), "failed");
   card("a_adaeze_cur", 31200, "Spar Ikoyi", at(3, 18));
-  leg("a_adaeze_cur", "credit", "deposit", 75000, "Incoming deposit — awaiting clearance (simulated)", at(0, 9), ref("DEP"), "pending");
+  leg("a_adaeze_cur", "credit", "deposit", 75000, "Incoming deposit â€” awaiting clearance (simulated)", at(0, 9), ref("DEP"), "pending");
 
   // --- Tunde
   leg("a_tunde_cur", "credit", "deposit", 1200000, "Opening deposit (simulated)", at(80, 9), ref("DEP"));
@@ -113,7 +119,7 @@ export function createSeed(now = new Date()): DbState {
   leg("a_chioma_cur", "credit", "deposit", 560000, "Opening deposit (simulated)", at(70, 9), ref("DEP"));
   const gd = goal("chioma_emergency", "u_chioma", "Emergency fund", 1000000, 65);
   contribute(gd, 200000, at(64, 10));
-  transfer("a_chioma_cur", "a_adaeze_cur", 45000, "Birthday gift 🎉", at(13, 12));
+  transfer("a_chioma_cur", "a_adaeze_cur", 45000, "Birthday gift ðŸŽ‰", at(13, 12));
   card("a_chioma_cur", 12500, "Glo Data Bundle", at(4, 9));
 
   // --- Ibrahim (suspended)
@@ -128,7 +134,7 @@ export function createSeed(now = new Date()): DbState {
     const amt = Math.floor((g.balance * rate) / 100 / 12);
     const r = ref("INT");
     const period = g.lastAccruedPeriod;
-    leg(g.accountId, "credit", "interest", amt / 100, `Simulated interest · ${g.name} (${period})`, at(0, 1), r, "completed", { meta: { goalId: g.id } });
+    leg(g.accountId, "credit", "interest", (amt / 100) * DEMO_NGN_PER_USD, `Simulated interest Â· ${g.name} (${period})`, at(0, 1), r, "completed", { meta: { goalId: g.id } });
     // place it at the start of the following period
     const last = txns[txns.length - 1]!;
     const [y, m] = shiftPeriod(period, 1).split("-").map(Number);
@@ -163,25 +169,26 @@ export function createSeed(now = new Date()): DbState {
       { id: "c_ibrahim", userId: "u_ibrahim", accountId: "a_ibrahim_cur", holderName: "IBRAHIM MUSA", last4: "6608", expiry: "06/27", status: "blocked", network: "EIMB Demo" },
     ],
     paymentRequests: [
-      { id: "pr_1", reference: "REQ-7Q2KD1", userId: "u_adaeze", accountId: "a_adaeze_cur", amount: toKobo(150000), currency: CURRENCY.code, description: "Reimbursement — conference travel", status: "pending", createdAt: at(1, 15) },
-      { id: "pr_2", reference: "REQ-7Q2KF4", userId: "u_tunde", accountId: "a_tunde_cur", amount: toKobo(80000), currency: CURRENCY.code, description: "Stipend advance", status: "pending", createdAt: at(2, 10) },
-      { id: "pr_3", reference: "REQ-7Q2JZ8", userId: "u_adaeze", accountId: "a_adaeze_cur", amount: toKobo(500000), currency: CURRENCY.code, description: "Equipment grant", status: "rejected", createdAt: at(14, 9), reviewedAt: at(13, 11), reviewedBy: "Kemi Adeyemi", decisionReason: "Exceeds simulated grant limit" },
-      { id: "pr_4", reference: "REQ-7Q2JX2", userId: "u_chioma", accountId: "a_chioma_cur", amount: toKobo(20000), currency: CURRENCY.code, description: "Course materials", status: "cancelled", createdAt: at(8, 9) },
+      { id: "pr_1", reference: "REQ-7Q2KD1", userId: "u_adaeze", accountId: "a_adaeze_cur", amount: toDemoUsdCents(150000), currency: CURRENCY.code, description: "Reimbursement â€” conference travel", status: "pending", createdAt: at(1, 15) },
+      { id: "pr_2", reference: "REQ-7Q2KF4", userId: "u_tunde", accountId: "a_tunde_cur", amount: toDemoUsdCents(80000), currency: CURRENCY.code, description: "Stipend advance", status: "pending", createdAt: at(2, 10) },
+      { id: "pr_3", reference: "REQ-7Q2JZ8", userId: "u_adaeze", accountId: "a_adaeze_cur", amount: toDemoUsdCents(500000), currency: CURRENCY.code, description: "Equipment grant", status: "rejected", createdAt: at(14, 9), reviewedAt: at(13, 11), reviewedBy: "Kemi Adeyemi", decisionReason: "Exceeds simulated grant limit" },
+      { id: "pr_4", reference: "REQ-7Q2JX2", userId: "u_chioma", accountId: "a_chioma_cur", amount: toDemoUsdCents(20000), currency: CURRENCY.code, description: "Course materials", status: "cancelled", createdAt: at(8, 9) },
     ],
     notifications: [
-      { id: "n_1", userId: "u_adaeze", title: "Transfer received", body: "Tunde Bakare sent you ₦120,000.00 — Rent share — October.", kind: "transfer", read: false, createdAt: at(9, 10) },
-      { id: "n_2", userId: "u_adaeze", title: "Transfer failed", body: "Your ₦900,000.00 transfer to Chioma Nwosu could not be completed. No funds were deducted.", kind: "transfer", read: false, createdAt: at(5, 15) },
-      { id: "n_3", userId: "u_adaeze", title: "Payment request submitted", body: "REQ-7Q2KD1 for ₦150,000.00 is awaiting review.", kind: "request", read: true, createdAt: at(1, 15) },
-      { id: "n_4", userId: "u_adaeze", title: "Savings contribution", body: "₦250,000.00 added to Home deposit.", kind: "savings", read: true, createdAt: at(27, 11) },
+      { id: "n_1", userId: "u_adaeze", title: "Transfer received", body: "Tunde Bakare sent you â‚¦120,000.00 â€” Rent share â€” October.", kind: "transfer", read: false, createdAt: at(9, 10) },
+      { id: "n_2", userId: "u_adaeze", title: "Transfer failed", body: "Your â‚¦900,000.00 transfer to Chioma Nwosu could not be completed. No funds were deducted.", kind: "transfer", read: false, createdAt: at(5, 15) },
+      { id: "n_3", userId: "u_adaeze", title: "Payment request submitted", body: "REQ-7Q2KD1 for â‚¦150,000.00 is awaiting review.", kind: "request", read: true, createdAt: at(1, 15) },
+      { id: "n_4", userId: "u_adaeze", title: "Savings contribution", body: "â‚¦250,000.00 added to Home deposit.", kind: "savings", read: true, createdAt: at(27, 11) },
       { id: "n_5", userId: "u_tunde", title: "Card frozen", body: "Your simulated virtual card ending 7734 is frozen.", kind: "card", read: false, createdAt: at(3, 12) },
       { id: "n_6", userId: "u_ibrahim", title: "Account suspended", body: "Your demo account has been suspended by an administrator.", kind: "account", read: false, createdAt: at(2, 9) },
     ],
     auditLogs: [
-      { id: "al_1", event: "balance_adjustment", actorId: "u_admin", actorName: "Kemi Adeyemi", targetUserId: "u_chioma", targetAccountId: "a_chioma_cur", reason: "Duplicate SMS fee refunded", reference: "ADJ-SEED01", amount: toKobo(2500), details: "Credit", createdAt: at(10, 11) },
-      { id: "al_2", event: "request_rejected", actorId: "u_admin", actorName: "Kemi Adeyemi", targetUserId: "u_adaeze", reason: "Exceeds simulated grant limit", reference: "REQ-7Q2JZ8", amount: toKobo(500000), createdAt: at(13, 11) },
+      { id: "al_1", event: "balance_adjustment", actorId: "u_admin", actorName: "Kemi Adeyemi", targetUserId: "u_chioma", targetAccountId: "a_chioma_cur", reason: "Duplicate SMS fee refunded", reference: "ADJ-SEED01", amount: toDemoUsdCents(2500), details: "Credit", createdAt: at(10, 11) },
+      { id: "al_2", event: "request_rejected", actorId: "u_admin", actorName: "Kemi Adeyemi", targetUserId: "u_adaeze", reason: "Exceeds simulated grant limit", reference: "REQ-7Q2JZ8", amount: toDemoUsdCents(500000), createdAt: at(13, 11) },
       { id: "al_3", event: "user_suspended", actorId: "u_admin", actorName: "Kemi Adeyemi", targetUserId: "u_ibrahim", reason: "Unusual activity review (simulated)", createdAt: at(2, 9) },
     ],
-    settings: { annualInterestRate: rate, minContribution: toKobo(1000), allowSavingsWithdrawals: true, maxTransferAmount: toKobo(5000000) },
+    settings: { annualInterestRate: rate, minContribution: toDemoUsdCents(1000), allowSavingsWithdrawals: true, maxTransferAmount: toDemoUsdCents(5000000) },
     seq: 1000,
   };
 }
+

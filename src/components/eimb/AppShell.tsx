@@ -44,9 +44,17 @@ export function DemoBanner({ user }: { user: User }) {
 }
 
 export function AppShell({ user, nav, mobileNav, children, areaLabel, notifTo, unread = 0 }: { user: User; nav: NavItem[]; mobileNav?: NavItem[] | undefined; children: ReactNode; areaLabel: string; notifTo?: string | undefined; unread?: number | undefined }) {
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(false);const signOut = async () => {
+  try {
+    await authService.signOut();
+    toast.success("You have signed out successfully.");
+    await navigate({ to: "/login" });
+  } catch {
+    toast.error("Unable to sign out. Please try again.");
+  }
+};
   const navigate = useNavigate();
-  const signOut = () => { authService.signOut(); toast("Signed out of demo"); navigate({ to: "/login" }); };
+  
 
   const NavList = ({ onNav }: { onNav?: MouseEventHandler<HTMLAnchorElement> | undefined }) => (
     <nav className="flex flex-col gap-0.5" aria-label={areaLabel}>

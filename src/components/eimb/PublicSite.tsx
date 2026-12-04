@@ -225,13 +225,6 @@ const PAGE_CONTENT: Record<string, { title: string; description: string; status:
       { title: "No promises ahead of readiness", body: "Product features, rates, availability, protections, and terms will be published only after they are established and reviewed." },
     ],
   },
-  security: {
-    title: "Security is a service boundary, not a badge",
-    description: "Account protection is planned around verified identity, server-side authorization, and provider-backed controls.",
-    status: "Authentication, identity verification, multi-factor authentication, and session management are not connected.",
-    next: "Security and compliance controls require technical implementation, provider configuration, operational procedures, and legal review; this page does not certify them as complete.",
-    sections: [],
-  },
   admin: {
     title: "Operations access is not available",
     description: "Customer review, payment operations, and ledger administration must be protected by server-verified roles and permissions.",

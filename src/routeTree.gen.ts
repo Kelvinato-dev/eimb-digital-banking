@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as SectionRouteImport } from './routes/$section'
 import { Route as CustomerRouteImport } from './routes/_customer'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
@@ -20,6 +21,11 @@ import { Route as CustomerDashboardRouteImport } from './routes/_customer.dashbo
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SectionRoute = SectionRouteImport.update({
+  id: '/$section',
+  path: '/$section',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CustomerRoute = CustomerRouteImport.update({
@@ -54,6 +60,7 @@ const CustomerDashboardRoute = CustomerDashboardRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/$section': typeof SectionRoute
   '/admin': typeof AdminRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/login': typeof LoginRoute
@@ -62,6 +69,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/$section': typeof SectionRoute
   '/admin': typeof AdminRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/login': typeof LoginRoute
@@ -71,6 +79,7 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/$section': typeof SectionRoute
   '/_customer': typeof CustomerRouteWithChildren
   '/admin': typeof AdminRoute
   '/forgot-password': typeof ForgotPasswordRoute
@@ -81,13 +90,26 @@ export interface FileRoutesById {
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
-    '/' | '/admin' | '/forgot-password' | '/login' | '/register' | '/dashboard'
+    | '/'
+    | '/$section'
+    | '/admin'
+    | '/forgot-password'
+    | '/login'
+    | '/register'
+    | '/dashboard'
   fileRoutesByTo: FileRoutesByTo
   to:
-    '/' | '/admin' | '/forgot-password' | '/login' | '/register' | '/dashboard'
+    | '/'
+    | '/$section'
+    | '/admin'
+    | '/forgot-password'
+    | '/login'
+    | '/register'
+    | '/dashboard'
   id:
     | '__root__'
     | '/'
+    | '/$section'
     | '/_customer'
     | '/admin'
     | '/forgot-password'
@@ -98,6 +120,7 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  SectionRoute: typeof SectionRoute
   CustomerRoute: typeof CustomerRouteWithChildren
   AdminRoute: typeof AdminRoute
   ForgotPasswordRoute: typeof ForgotPasswordRoute
@@ -112,6 +135,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/$section': {
+      id: '/$section'
+      path: '/$section'
+      fullPath: '/$section'
+      preLoaderRoute: typeof SectionRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_customer': {
@@ -173,6 +203,7 @@ const CustomerRouteWithChildren = CustomerRoute._addFileChildren(
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  SectionRoute: SectionRoute,
   CustomerRoute: CustomerRouteWithChildren,
   AdminRoute: AdminRoute,
   ForgotPasswordRoute: ForgotPasswordRoute,

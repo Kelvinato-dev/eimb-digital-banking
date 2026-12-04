@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+﻿import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { money } from "@/lib/format";
 import { BRAND } from "@/config/app";
@@ -20,7 +20,11 @@ export function Logo({ className, inverted }: { className?: string | undefined; 
 }
 
 export function Money({ value, hidden, sign, className }: { value: number; hidden?: boolean | undefined; sign?: boolean | undefined; className?: string | undefined }) {
-  return <span className={cn("tabular", className)}>{hidden ? "₦ ••••••" : money(value, { sign })}</span>;
+  return (
+  <span className={cn("tabular", className)}>
+    {hidden ? "$ ••••••" : money(value, sign === undefined ? {} : { sign })}
+  </span>
+);
 }
 
 const STATUS_STYLE: Record<string, string> = {
@@ -104,3 +108,4 @@ export function FieldError({ children }: { children?: ReactNode | undefined }) {
   if (!children) return null;
   return <p role="alert" className="mt-1.5 text-xs font-medium text-destructive">{children}</p>;
 }
+

@@ -1,16 +1,15 @@
-/** Brand and currency configuration. Change here to rebrand or re-denominate the demo. */
 export const BRAND = {
   name: "EIMB",
   fullName: "EIMB Digital Banking",
-  tagline: "Simulated digital banking, built for demonstration.",
+  tagline: "Modern digital banking, built around you.",
   disclaimer:
     "EIMB is a simulated banking demonstration. It does not hold, move or safeguard real money, and is not a licensed financial institution.",
 };
 
 export const CURRENCY = {
-  code: "NGN",
-  symbol: "₦",
-  locale: "en-NG",
+  code: "USD",
+  symbol: "$",
+  locale: "en-US",
 };
 
 export const DEMO_PASSWORD_HINT = "Demo@2026";

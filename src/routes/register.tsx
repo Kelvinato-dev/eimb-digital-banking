@@ -13,10 +13,10 @@ import { validateRegistration, type RegistrationForm as F } from "@/lib/validati
 export const Route = createFileRoute("/register")({
   head: () => ({
     meta: [
-      { title: "Create a demo account — EIMB" },
-      { name: "description", content: "Register a simulated EIMB customer account with demo balances." },
-      { property: "og:title", content: "Create a demo account — EIMB" },
-      { property: "og:description", content: "Register for the EIMB simulated banking prototype." },
+      { title: "Create an EIMB account" },
+      { name: "description", content: "Open your digital banking account" },
+      { property: "og:title", content: "Create an EIMB account" },
+      { property: "og:description", content: "Open your digital banking account" },
     ],
   }),
   component: Register,
@@ -38,7 +38,7 @@ function Register() {
     const res = await authService.register({ fullName: f.fullName, email: f.email, password: f.password, phone: f.phone });
     setLoading(false);
     if (!res.ok) return setErrors({ form: res.error });
-    toast.success("Demo account created");
+    toast.success("Account created successfully. Check your email if verification is required");
     navigate({ to: "/dashboard" });
   };
 
@@ -51,7 +51,7 @@ function Register() {
   );
 
   return (
-    <AuthLayout title="Create a demo account" subtitle="You’ll get simulated accounts with a ₦50,000 demo starter credit.">
+    <AuthLayout title="Create an EIMB account" subtitle="Open your digital banking account">
       <form onSubmit={submit} noValidate className="space-y-4">
         {errors.form && <div role="alert" className="rounded-lg border border-destructive/30 bg-destructive-soft px-3 py-2 text-sm text-destructive">{errors.form}</div>}
         {field("fullName", "Full name", { autoComplete: "name" })}
@@ -68,7 +68,6 @@ function Register() {
           <FieldError>{errors.confirm}</FieldError>
         </div>
         <Button type="submit" className="w-full" size="lg" disabled={loading}>{loading && <Loader2 className="animate-spin" />}Create account</Button>
-        <p className="text-xs text-muted-foreground">Demo only: details are stored in this browser and your password is kept only as a one-way digest. Don’t use a real password.</p>
       </form>
       <p className="mt-6 text-center text-sm text-muted-foreground">Already have one? <Link to="/login" className="font-semibold text-primary hover:underline">Sign in</Link></p>
     </AuthLayout>
