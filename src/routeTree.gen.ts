@@ -16,7 +16,12 @@ import { Route as AdminRouteImport } from './routes/admin'
 import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as RegisterRouteImport } from './routes/register'
+import { Route as CustomerAccountsRouteImport } from './routes/_customer.accounts'
 import { Route as CustomerDashboardRouteImport } from './routes/_customer.dashboard'
+import { Route as CustomerDepositRouteImport } from './routes/_customer.deposit'
+import { Route as CustomerSavingsRouteImport } from './routes/_customer.savings'
+import { Route as CustomerTransactionsRouteImport } from './routes/_customer.transactions'
+import { Route as CustomerTransferRouteImport } from './routes/_customer.transfer'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -52,9 +57,34 @@ const RegisterRoute = RegisterRouteImport.update({
   path: '/register',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CustomerAccountsRoute = CustomerAccountsRouteImport.update({
+  id: '/accounts',
+  path: '/accounts',
+  getParentRoute: () => CustomerRoute,
+} as any)
 const CustomerDashboardRoute = CustomerDashboardRouteImport.update({
   id: '/dashboard',
   path: '/dashboard',
+  getParentRoute: () => CustomerRoute,
+} as any)
+const CustomerDepositRoute = CustomerDepositRouteImport.update({
+  id: '/deposit',
+  path: '/deposit',
+  getParentRoute: () => CustomerRoute,
+} as any)
+const CustomerSavingsRoute = CustomerSavingsRouteImport.update({
+  id: '/savings',
+  path: '/savings',
+  getParentRoute: () => CustomerRoute,
+} as any)
+const CustomerTransactionsRoute = CustomerTransactionsRouteImport.update({
+  id: '/transactions',
+  path: '/transactions',
+  getParentRoute: () => CustomerRoute,
+} as any)
+const CustomerTransferRoute = CustomerTransferRouteImport.update({
+  id: '/transfer',
+  path: '/transfer',
   getParentRoute: () => CustomerRoute,
 } as any)
 
@@ -65,7 +95,12 @@ export interface FileRoutesByFullPath {
   '/forgot-password': typeof ForgotPasswordRoute
   '/login': typeof LoginRoute
   '/register': typeof RegisterRoute
+  '/accounts': typeof CustomerAccountsRoute
   '/dashboard': typeof CustomerDashboardRoute
+  '/deposit': typeof CustomerDepositRoute
+  '/savings': typeof CustomerSavingsRoute
+  '/transactions': typeof CustomerTransactionsRoute
+  '/transfer': typeof CustomerTransferRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -74,7 +109,12 @@ export interface FileRoutesByTo {
   '/forgot-password': typeof ForgotPasswordRoute
   '/login': typeof LoginRoute
   '/register': typeof RegisterRoute
+  '/accounts': typeof CustomerAccountsRoute
   '/dashboard': typeof CustomerDashboardRoute
+  '/deposit': typeof CustomerDepositRoute
+  '/savings': typeof CustomerSavingsRoute
+  '/transactions': typeof CustomerTransactionsRoute
+  '/transfer': typeof CustomerTransferRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -85,7 +125,12 @@ export interface FileRoutesById {
   '/forgot-password': typeof ForgotPasswordRoute
   '/login': typeof LoginRoute
   '/register': typeof RegisterRoute
+  '/_customer/accounts': typeof CustomerAccountsRoute
   '/_customer/dashboard': typeof CustomerDashboardRoute
+  '/_customer/deposit': typeof CustomerDepositRoute
+  '/_customer/savings': typeof CustomerSavingsRoute
+  '/_customer/transactions': typeof CustomerTransactionsRoute
+  '/_customer/transfer': typeof CustomerTransferRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -96,7 +141,12 @@ export interface FileRouteTypes {
     | '/forgot-password'
     | '/login'
     | '/register'
+    | '/accounts'
     | '/dashboard'
+    | '/deposit'
+    | '/savings'
+    | '/transactions'
+    | '/transfer'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -105,7 +155,12 @@ export interface FileRouteTypes {
     | '/forgot-password'
     | '/login'
     | '/register'
+    | '/accounts'
     | '/dashboard'
+    | '/deposit'
+    | '/savings'
+    | '/transactions'
+    | '/transfer'
   id:
     | '__root__'
     | '/'
@@ -115,7 +170,12 @@ export interface FileRouteTypes {
     | '/forgot-password'
     | '/login'
     | '/register'
+    | '/_customer/accounts'
     | '/_customer/dashboard'
+    | '/_customer/deposit'
+    | '/_customer/savings'
+    | '/_customer/transactions'
+    | '/_customer/transfer'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -179,6 +239,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof RegisterRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_customer/accounts': {
+      id: '/_customer/accounts'
+      path: '/accounts'
+      fullPath: '/accounts'
+      preLoaderRoute: typeof CustomerAccountsRouteImport
+      parentRoute: typeof CustomerRoute
+    }
     '/_customer/dashboard': {
       id: '/_customer/dashboard'
       path: '/dashboard'
@@ -186,15 +253,53 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CustomerDashboardRouteImport
       parentRoute: typeof CustomerRoute
     }
+    '/_customer/deposit': {
+      id: '/_customer/deposit'
+      path: '/deposit'
+      fullPath: '/deposit'
+      preLoaderRoute: typeof CustomerDepositRouteImport
+      parentRoute: typeof CustomerRoute
+    }
+    '/_customer/savings': {
+      id: '/_customer/savings'
+      path: '/savings'
+      fullPath: '/savings'
+      preLoaderRoute: typeof CustomerSavingsRouteImport
+      parentRoute: typeof CustomerRoute
+    }
+    '/_customer/transactions': {
+      id: '/_customer/transactions'
+      path: '/transactions'
+      fullPath: '/transactions'
+      preLoaderRoute: typeof CustomerTransactionsRouteImport
+      parentRoute: typeof CustomerRoute
+    }
+    '/_customer/transfer': {
+      id: '/_customer/transfer'
+      path: '/transfer'
+      fullPath: '/transfer'
+      preLoaderRoute: typeof CustomerTransferRouteImport
+      parentRoute: typeof CustomerRoute
+    }
   }
 }
 
 interface CustomerRouteChildren {
+  CustomerAccountsRoute: typeof CustomerAccountsRoute
   CustomerDashboardRoute: typeof CustomerDashboardRoute
+  CustomerDepositRoute: typeof CustomerDepositRoute
+  CustomerSavingsRoute: typeof CustomerSavingsRoute
+  CustomerTransactionsRoute: typeof CustomerTransactionsRoute
+  CustomerTransferRoute: typeof CustomerTransferRoute
 }
 
 const CustomerRouteChildren: CustomerRouteChildren = {
+  CustomerAccountsRoute: CustomerAccountsRoute,
   CustomerDashboardRoute: CustomerDashboardRoute,
+  CustomerDepositRoute: CustomerDepositRoute,
+  CustomerSavingsRoute: CustomerSavingsRoute,
+  CustomerTransactionsRoute: CustomerTransactionsRoute,
+  CustomerTransferRoute: CustomerTransferRoute,
 }
 
 const CustomerRouteWithChildren = CustomerRoute._addFileChildren(

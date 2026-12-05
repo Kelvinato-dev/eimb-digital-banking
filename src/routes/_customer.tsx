@@ -12,6 +12,7 @@ import {
   Settings,
   ShieldCheck,
   Loader2,
+  ArrowDownToLine,
 } from "lucide-react";
 import { AppShell, type NavItem } from "@/components/eimb/AppShell";
 import { useAuth } from "@/services/auth.service";
@@ -65,6 +66,7 @@ function CustomerLayout() {
   const nav: NavItem[] = [
     { to: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
     { to: "/accounts", label: "Accounts", icon: Wallet },
+    { to: "/deposit", label: "Deposit", icon: ArrowDownToLine },
     { to: "/transactions", label: "Transactions", icon: ListOrdered },
     { to: "/transfer", label: "Transfer & requests", icon: ArrowLeftRight },
     { to: "/savings", label: "Savings", icon: PiggyBank },

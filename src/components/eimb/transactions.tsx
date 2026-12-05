@@ -52,7 +52,7 @@ export function TxnDetailSheet({ txn, onOpenChange }: { txn: Transaction | null;
           <>
             <SheetHeader>
               <SheetTitle>Transaction details</SheetTitle>
-              <SheetDescription>Simulated ledger record · Ref {txn.reference}</SheetDescription>
+              <SheetDescription>Ledger record · Ref {txn.reference}</SheetDescription>
             </SheetHeader>
             <div className="mt-6 space-y-6 px-4 pb-6">
               <div className="rounded-xl bg-muted/60 p-5 text-center">
@@ -110,7 +110,7 @@ function Dt({ k, v }: { k: string; v: ReactNode }) {
   return (
     <div className="min-w-0">
       <dt className="text-xs text-muted-foreground">{k}</dt>
-      <dd className="mt-0.5 break-words font-medium">{v}</dd>
+      <dd className="mt-0.5 wrap-break-word font-medium">{v}</dd>
     </div>
   );
 }

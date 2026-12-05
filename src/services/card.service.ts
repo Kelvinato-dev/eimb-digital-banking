@@ -1,24 +1,69 @@
-import type { CardStatus, DbState, Result } from "@/domain/types";
-import { DomainError, notify, run } from "./ledger";
 
-/** Simulated card controls. They do not affect any real payment card. */
+import type { CardStatus, VirtualCard, Result } from "@/domain/types";
+import { supabase } from "@/lib/supabase";
+
+type CardRow = {
+  id: string;
+  user_id: string;
+  cardholder_name: string;
+  last_four: string;
+  status: CardStatus;
+  expiry_month: number;
+  expiry_year: number;
+};
+
+function mapCard(row: CardRow): VirtualCard {
+  return {
+    id: row.id,
+    userId: row.user_id,
+    accountId: "",
+    holderName: row.cardholder_name,
+    last4: row.last_four,
+    expiry: `${String(row.expiry_month).padStart(2, "0")}/${String(row.expiry_year).slice(-2)}`,
+    status: row.status,
+    network: "EIMB Demo",
+  };
+}
+
 export const cardService = {
-  forUser: (db: DbState, userId: string) => db.cards.filter((c) => c.userId === userId),
-  async setStatus(userId: string, cardId: string, status: Exclude<CardStatus, "blocked">): Promise<Result> {
-    return run((db) => {
-      const c = db.cards.find((x) => x.id === cardId && x.userId === userId);
-      if (!c) throw new DomainError("Card not found.");
-      if (c.status === "blocked") throw new DomainError("Blocked cards can’t be changed.");
-      c.status = status;
-      notify(db, { userId, title: status === "frozen" ? "Card frozen" : "Card unfrozen", body: `Simulated card ending ${c.last4} is now ${status}.`, kind: "card" });
-    });
+  async forUser(userId: string): Promise<Result<VirtualCard[]>> {
+    const { data, error } = await supabase
+      .from("cards")
+      .select("id, user_id, cardholder_name, last_four, status, expiry_month, expiry_year")
+      .eq("user_id", userId)
+      .order("created_at", { ascending: false });
+
+    if (error) {
+      return { ok: false, error: error.message };
+    }
+
+    return {
+      ok: true,
+      data: (data ?? []).map((row) => mapCard(row as CardRow)),
+    };
   },
-  async block(userId: string, cardId: string): Promise<Result> {
-    return run((db) => {
-      const c = db.cards.find((x) => x.id === cardId && x.userId === userId);
-      if (!c) throw new DomainError("Card not found.");
-      c.status = "blocked";
-      notify(db, { userId, title: "Card blocked", body: `Simulated card ending ${c.last4} has been permanently blocked.`, kind: "card" });
+
+  async setStatus(
+    userId: string,
+    cardId: string,
+    status: Exclude<CardStatus, "blocked">
+  ): Promise<Result> {
+    const { data: { user }, error: authError } =
+      await supabase.auth.getUser();
+
+    if (authError || !user || user.id !== userId) {
+      return { ok: false, error: "Authentication required." };
+    }
+
+    const { error } = await supabase.rpc("set_card_status", {
+      p_card_id: cardId,
+      p_status: status,
     });
+
+    if (error) {
+      return { ok: false, error: error.message };
+    }
+
+    return { ok: true, data: undefined };
   },
 };
