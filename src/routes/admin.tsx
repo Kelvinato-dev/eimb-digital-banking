@@ -1,20 +1,24 @@
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { AdminDepositManagement } from "@/components/eimb/AdminDepositManagement";
+import { AdminAccountApprovals } from "@/components/eimb/AdminAccountApprovals";
 import { createFileRoute, Navigate } from "@tanstack/react-router";
 import {
   LayoutDashboard,
   Loader2,
+  RefreshCw,
   Save,
   Wallet,
 } from "lucide-react";
 
 import { AppShell } from "@/components/eimb/AppShell";
-import { Money, PageHeader, StatCard } from "@/components/eimb/primitives";
+import { PageHeader, StatCard } from "@/components/eimb/primitives";
 import { supabase } from "@/lib/supabase";
 import { useAuth } from "@/services/auth.service";
-import { useDb } from "@/data/store";
-import { adminService } from "@/services/admin.service";
+import {
+  adminLiveService,
+  type AdminLiveOverview,
+} from "@/services/admin-live.service";
 import type { CryptoWallet } from "@/services/deposit.service";
 
 export const Route = createFileRoute("/admin")({
@@ -31,9 +35,62 @@ export const Route = createFileRoute("/admin")({
   component: Admin,
 });
 
+function formatCurrencyBalances(
+  balances: Record<string, number>,
+): string {
+  const entries = Object.entries(balances);
+
+  if (entries.length === 0) return "No account balances";
+
+  return entries
+    .map(([currency, amount]) => {
+      try {
+        return new Intl.NumberFormat("en-US", {
+          style: "currency",
+          currency,
+          maximumFractionDigits: 2,
+        }).format(amount / 100);
+      } catch {
+        return `${currency} ${(amount / 100).toLocaleString("en-US", {
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 2,
+        })}`;
+      }
+    })
+    .join(" · ");
+}
+
 function Admin() {
   const { user, loading } = useAuth();
-  const db = useDb();
+
+  const [overview, setOverview] = useState<AdminLiveOverview | null>(null);
+  const [overviewLoading, setOverviewLoading] = useState(true);
+  const [overviewError, setOverviewError] = useState("");
+  const [refreshing, setRefreshing] = useState(false);
+
+  const loadOverview = useCallback(async () => {
+    try {
+      setOverviewError("");
+      setRefreshing(true);
+
+      const data = await adminLiveService.overview();
+
+      setOverview(data);
+    } catch (err) {
+      setOverviewError(
+        err instanceof Error
+          ? err.message
+          : "Unable to load live dashboard information.",
+      );
+    } finally {
+      setOverviewLoading(false);
+      setRefreshing(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    void loadOverview();
+  }, [loadOverview]);
 
   if (loading) {
     return (
@@ -49,8 +106,6 @@ function Admin() {
   if (!user) return <Navigate to="/login" />;
   if (user.role !== "admin") return <Navigate to="/dashboard" />;
 
-  const overview = adminService.overview(db);
-
   return (
     <AppShell
       user={user}
@@ -64,34 +119,100 @@ function Admin() {
         },
       ]}
     >
-      <PageHeader
-        title="Admin overview"
-        description="Monitor platform activity and manage receiving wallets."
-      />
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <PageHeader
+          title="Admin overview"
+          description="Monitor live platform activity and manage customer accounts and receiving wallets."
+        />
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <StatCard
-          label="Demo users"
-          value={overview.users}
-          hint={`${overview.active} active · ${overview.suspended} suspended`}
-        />
-        <StatCard
-          label="Total simulated balances"
-          value={<Money value={overview.totalBalances} />}
-        />
-        <StatCard
-          label="Pending requests"
-          value={overview.pendingRequests}
-          tone="warning"
-        />
-        <StatCard
-          label="Transactions"
-          value={overview.completedTxns}
-          hint={`${overview.pendingTxns} pending · ${overview.failedTxns} failed`}
-        />
+        <button
+          type="button"
+          onClick={() => void loadOverview()}
+          disabled={refreshing}
+          className="inline-flex items-center gap-2 rounded-md border px-4 py-2 text-sm font-medium hover:bg-muted disabled:cursor-not-allowed disabled:opacity-50"
+        >
+          <RefreshCw
+            className={`size-4 ${refreshing ? "animate-spin" : ""}`}
+          />
+          Refresh data
+        </button>
       </div>
 
+      {overviewError && (
+        <div className="mb-5 rounded-lg border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive">
+          <p className="font-medium">Dashboard data could not be loaded.</p>
+          <p className="mt-1">{overviewError}</p>
+          <button
+            type="button"
+            onClick={() => void loadOverview()}
+            className="mt-3 font-semibold underline"
+          >
+            Try again
+          </button>
+        </div>
+      )}
+
+      {overviewLoading && !overview ? (
+        <div className="flex items-center gap-3 rounded-xl border p-6 text-sm text-muted-foreground">
+          <Loader2 className="size-5 animate-spin" />
+          Loading live platform statistics...
+        </div>
+      ) : overview ? (
+        <>
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <StatCard
+              label="Registered customers"
+              value={overview.customers.total}
+              hint={`${overview.customers.active} active · ${overview.customers.pending} pending · ${overview.customers.rejected} rejected · ${overview.customers.suspended} suspended`}
+            />
+
+            <StatCard
+              label="Total accounts"
+              value={overview.accounts.total}
+              hint="Registered banking accounts"
+            />
+
+            <StatCard
+              label="Account balances"
+              value={
+                <span className="text-base leading-relaxed">
+                  {formatCurrencyBalances(
+                    overview.accounts.balancesByCurrency,
+                  )}
+                </span>
+              }
+              hint="Live balances grouped by currency"
+            />
+
+            <StatCard
+              label="Transactions"
+              value={overview.transactions.total}
+              hint={`${overview.transactions.pending} pending`}
+            />
+          </div>
+
+          <div className="mt-4 grid gap-4 sm:grid-cols-2">
+            <StatCard
+              label="Pending crypto deposits"
+              value={overview.deposits.cryptoPending}
+              tone="warning"
+              hint="Awaiting administrator review"
+            />
+
+            <StatCard
+              label="Other pending deposit submissions"
+              value={overview.deposits.submissionsPending}
+              tone="warning"
+              hint="Awaiting administrator review"
+            />
+          </div>
+        </>
+      ) : null}
+
+      <AdminAccountApprovals />
+
       <WalletManagement userId={user.id} />
+
       <AdminDepositManagement />
     </AppShell>
   );
@@ -131,7 +252,7 @@ function WalletManagement({ userId }: { userId: string }) {
       }
     }
 
-    loadWallets();
+    void loadWallets();
   }, []);
 
   function updateWallet(
@@ -194,8 +315,12 @@ function WalletManagement({ userId }: { userId: string }) {
         <div className="rounded-lg bg-primary/10 p-3">
           <Wallet className="size-5 text-primary" />
         </div>
+
         <div>
-          <h2 className="text-lg font-semibold">Crypto wallet management</h2>
+          <h2 className="text-lg font-semibold">
+            Crypto wallet management
+          </h2>
+
           <p className="text-sm text-muted-foreground">
             Manage the receiving addresses displayed to customers.
           </p>
@@ -235,6 +360,7 @@ function WalletManagement({ userId }: { userId: string }) {
                   <h3 className="font-semibold">
                     {wallet.crypto_symbol}
                   </h3>
+
                   <p className="text-sm text-muted-foreground">
                     {wallet.network}
                   </p>
@@ -295,8 +421,9 @@ function WalletManagement({ userId }: { userId: string }) {
 
                 <button
                   type="button"
-                  onClick={() => saveWallet(wallet)}
-                  className="inline-flex items-center gap-2 rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:opacity-90"
+                  onClick={() => void saveWallet(wallet)}
+                  disabled={savingId !== null}
+                  className="inline-flex items-center gap-2 rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   {savingId === wallet.id ? (
                     <Loader2 className="size-4 animate-spin" />

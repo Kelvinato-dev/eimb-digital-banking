@@ -1,4 +1,4 @@
-
+import { useEffect, useState } from "react";
 import { createFileRoute, Navigate, Outlet, Link } from "@tanstack/react-router";
 import {
   LayoutDashboard,
@@ -16,7 +16,6 @@ import {
 } from "lucide-react";
 import { AppShell, type NavItem } from "@/components/eimb/AppShell";
 import { useAuth } from "@/services/auth.service";
-import { useDb } from "@/data/store";
 import { notificationService } from "@/services/notification.service";
 import { Button } from "@/components/ui/button";
 
@@ -27,7 +26,32 @@ export const Route = createFileRoute("/_customer")({
 
 function CustomerLayout() {
   const { user, loading } = useAuth();
-  const db = useDb();
+  const [unread, setUnread] = useState(0);
+
+useEffect(() => {
+  if (!user?.id) {
+    setUnread(0);
+    return;
+  }
+
+  let active = true;
+
+  async function loadUnreadCount() {
+    try {
+      const count = await notificationService.unreadCount(user!.id);
+
+      if (active) setUnread(count);
+    } catch (error) {
+      console.error("Unable to load notification count:", error);
+    }
+  }
+
+  void loadUnreadCount();
+
+  return () => {
+    active = false;
+  };
+}, [user?.id]);
 
   if (loading) {
     return (
@@ -60,8 +84,6 @@ function CustomerLayout() {
       </div>
     );
   }
-
-  const unread = notificationService.unreadCount(db, user.id);
 
   const nav: NavItem[] = [
     { to: "/dashboard", label: "Dashboard", icon: LayoutDashboard },

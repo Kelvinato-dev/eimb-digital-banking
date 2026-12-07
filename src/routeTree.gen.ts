@@ -17,9 +17,13 @@ import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as RegisterRouteImport } from './routes/register'
 import { Route as CustomerAccountsRouteImport } from './routes/_customer.accounts'
+import { Route as CustomerCardsRouteImport } from './routes/_customer.cards'
 import { Route as CustomerDashboardRouteImport } from './routes/_customer.dashboard'
 import { Route as CustomerDepositRouteImport } from './routes/_customer.deposit'
+import { Route as CustomerNotificationsRouteImport } from './routes/_customer/notifications'
+import { Route as CustomerProfileRouteImport } from './routes/_customer/profile'
 import { Route as CustomerSavingsRouteImport } from './routes/_customer.savings'
+import { Route as CustomerSettingsRouteImport } from './routes/_customer/settings'
 import { Route as CustomerTransactionsRouteImport } from './routes/_customer.transactions'
 import { Route as CustomerTransferRouteImport } from './routes/_customer.transfer'
 
@@ -62,6 +66,11 @@ const CustomerAccountsRoute = CustomerAccountsRouteImport.update({
   path: '/accounts',
   getParentRoute: () => CustomerRoute,
 } as any)
+const CustomerCardsRoute = CustomerCardsRouteImport.update({
+  id: '/cards',
+  path: '/cards',
+  getParentRoute: () => CustomerRoute,
+} as any)
 const CustomerDashboardRoute = CustomerDashboardRouteImport.update({
   id: '/dashboard',
   path: '/dashboard',
@@ -72,9 +81,24 @@ const CustomerDepositRoute = CustomerDepositRouteImport.update({
   path: '/deposit',
   getParentRoute: () => CustomerRoute,
 } as any)
+const CustomerNotificationsRoute = CustomerNotificationsRouteImport.update({
+  id: '/notifications',
+  path: '/notifications',
+  getParentRoute: () => CustomerRoute,
+} as any)
+const CustomerProfileRoute = CustomerProfileRouteImport.update({
+  id: '/profile',
+  path: '/profile',
+  getParentRoute: () => CustomerRoute,
+} as any)
 const CustomerSavingsRoute = CustomerSavingsRouteImport.update({
   id: '/savings',
   path: '/savings',
+  getParentRoute: () => CustomerRoute,
+} as any)
+const CustomerSettingsRoute = CustomerSettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
   getParentRoute: () => CustomerRoute,
 } as any)
 const CustomerTransactionsRoute = CustomerTransactionsRouteImport.update({
@@ -96,9 +120,13 @@ export interface FileRoutesByFullPath {
   '/login': typeof LoginRoute
   '/register': typeof RegisterRoute
   '/accounts': typeof CustomerAccountsRoute
+  '/cards': typeof CustomerCardsRoute
   '/dashboard': typeof CustomerDashboardRoute
   '/deposit': typeof CustomerDepositRoute
+  '/notifications': typeof CustomerNotificationsRoute
+  '/profile': typeof CustomerProfileRoute
   '/savings': typeof CustomerSavingsRoute
+  '/settings': typeof CustomerSettingsRoute
   '/transactions': typeof CustomerTransactionsRoute
   '/transfer': typeof CustomerTransferRoute
 }
@@ -110,9 +138,13 @@ export interface FileRoutesByTo {
   '/login': typeof LoginRoute
   '/register': typeof RegisterRoute
   '/accounts': typeof CustomerAccountsRoute
+  '/cards': typeof CustomerCardsRoute
   '/dashboard': typeof CustomerDashboardRoute
   '/deposit': typeof CustomerDepositRoute
+  '/notifications': typeof CustomerNotificationsRoute
+  '/profile': typeof CustomerProfileRoute
   '/savings': typeof CustomerSavingsRoute
+  '/settings': typeof CustomerSettingsRoute
   '/transactions': typeof CustomerTransactionsRoute
   '/transfer': typeof CustomerTransferRoute
 }
@@ -126,9 +158,13 @@ export interface FileRoutesById {
   '/login': typeof LoginRoute
   '/register': typeof RegisterRoute
   '/_customer/accounts': typeof CustomerAccountsRoute
+  '/_customer/cards': typeof CustomerCardsRoute
   '/_customer/dashboard': typeof CustomerDashboardRoute
   '/_customer/deposit': typeof CustomerDepositRoute
+  '/_customer/notifications': typeof CustomerNotificationsRoute
+  '/_customer/profile': typeof CustomerProfileRoute
   '/_customer/savings': typeof CustomerSavingsRoute
+  '/_customer/settings': typeof CustomerSettingsRoute
   '/_customer/transactions': typeof CustomerTransactionsRoute
   '/_customer/transfer': typeof CustomerTransferRoute
 }
@@ -142,9 +178,13 @@ export interface FileRouteTypes {
     | '/login'
     | '/register'
     | '/accounts'
+    | '/cards'
     | '/dashboard'
     | '/deposit'
+    | '/notifications'
+    | '/profile'
     | '/savings'
+    | '/settings'
     | '/transactions'
     | '/transfer'
   fileRoutesByTo: FileRoutesByTo
@@ -156,9 +196,13 @@ export interface FileRouteTypes {
     | '/login'
     | '/register'
     | '/accounts'
+    | '/cards'
     | '/dashboard'
     | '/deposit'
+    | '/notifications'
+    | '/profile'
     | '/savings'
+    | '/settings'
     | '/transactions'
     | '/transfer'
   id:
@@ -171,9 +215,13 @@ export interface FileRouteTypes {
     | '/login'
     | '/register'
     | '/_customer/accounts'
+    | '/_customer/cards'
     | '/_customer/dashboard'
     | '/_customer/deposit'
+    | '/_customer/notifications'
+    | '/_customer/profile'
     | '/_customer/savings'
+    | '/_customer/settings'
     | '/_customer/transactions'
     | '/_customer/transfer'
   fileRoutesById: FileRoutesById
@@ -246,6 +294,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CustomerAccountsRouteImport
       parentRoute: typeof CustomerRoute
     }
+    '/_customer/cards': {
+      id: '/_customer/cards'
+      path: '/cards'
+      fullPath: '/cards'
+      preLoaderRoute: typeof CustomerCardsRouteImport
+      parentRoute: typeof CustomerRoute
+    }
     '/_customer/dashboard': {
       id: '/_customer/dashboard'
       path: '/dashboard'
@@ -260,11 +315,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CustomerDepositRouteImport
       parentRoute: typeof CustomerRoute
     }
+    '/_customer/notifications': {
+      id: '/_customer/notifications'
+      path: '/notifications'
+      fullPath: '/notifications'
+      preLoaderRoute: typeof CustomerNotificationsRouteImport
+      parentRoute: typeof CustomerRoute
+    }
+    '/_customer/profile': {
+      id: '/_customer/profile'
+      path: '/profile'
+      fullPath: '/profile'
+      preLoaderRoute: typeof CustomerProfileRouteImport
+      parentRoute: typeof CustomerRoute
+    }
     '/_customer/savings': {
       id: '/_customer/savings'
       path: '/savings'
       fullPath: '/savings'
       preLoaderRoute: typeof CustomerSavingsRouteImport
+      parentRoute: typeof CustomerRoute
+    }
+    '/_customer/settings': {
+      id: '/_customer/settings'
+      path: '/settings'
+      fullPath: '/settings'
+      preLoaderRoute: typeof CustomerSettingsRouteImport
       parentRoute: typeof CustomerRoute
     }
     '/_customer/transactions': {
@@ -286,18 +362,26 @@ declare module '@tanstack/react-router' {
 
 interface CustomerRouteChildren {
   CustomerAccountsRoute: typeof CustomerAccountsRoute
+  CustomerCardsRoute: typeof CustomerCardsRoute
   CustomerDashboardRoute: typeof CustomerDashboardRoute
   CustomerDepositRoute: typeof CustomerDepositRoute
+  CustomerNotificationsRoute: typeof CustomerNotificationsRoute
+  CustomerProfileRoute: typeof CustomerProfileRoute
   CustomerSavingsRoute: typeof CustomerSavingsRoute
+  CustomerSettingsRoute: typeof CustomerSettingsRoute
   CustomerTransactionsRoute: typeof CustomerTransactionsRoute
   CustomerTransferRoute: typeof CustomerTransferRoute
 }
 
 const CustomerRouteChildren: CustomerRouteChildren = {
   CustomerAccountsRoute: CustomerAccountsRoute,
+  CustomerCardsRoute: CustomerCardsRoute,
   CustomerDashboardRoute: CustomerDashboardRoute,
   CustomerDepositRoute: CustomerDepositRoute,
+  CustomerNotificationsRoute: CustomerNotificationsRoute,
+  CustomerProfileRoute: CustomerProfileRoute,
   CustomerSavingsRoute: CustomerSavingsRoute,
+  CustomerSettingsRoute: CustomerSettingsRoute,
   CustomerTransactionsRoute: CustomerTransactionsRoute,
   CustomerTransferRoute: CustomerTransferRoute,
 }

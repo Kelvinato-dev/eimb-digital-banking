@@ -1,9 +1,15 @@
+
 /**
  * Domain models. These mirror the intended PostgreSQL tables for the backend phase.
  * All monetary amounts are integer kobo (minor units).
  */
 export type Role = "customer" | "admin";
-export type UserStatus = "active" | "suspended";
+
+export type UserStatus =
+  | "pending"
+  | "active"
+  | "rejected"
+  | "suspended";
 
 export interface User {
   id: string;
@@ -18,6 +24,7 @@ export interface User {
 }
 
 export type AccountType = "current" | "savings";
+
 export interface Account {
   id: string;
   userId: string;
@@ -42,7 +49,12 @@ export type TxnType =
   | "admin_adjustment"
   | "request_credit";
 
-export type TxnStatus = "pending" | "completed" | "failed" | "rejected" | "reversed";
+export type TxnStatus =
+  | "pending"
+  | "completed"
+  | "failed"
+  | "rejected"
+  | "reversed";
 
 /** One ledger entry against one account. Multi-leg operations share a `reference`. */
 export interface Transaction {
@@ -89,6 +101,7 @@ export interface InterestAccrual {
 }
 
 export type CardStatus = "active" | "frozen" | "blocked";
+
 export interface VirtualCard {
   id: string;
   userId: string;
@@ -100,7 +113,12 @@ export interface VirtualCard {
   network: "EIMB Demo";
 }
 
-export type RequestStatus = "pending" | "approved" | "rejected" | "cancelled";
+export type RequestStatus =
+  | "pending"
+  | "approved"
+  | "rejected"
+  | "cancelled";
+
 export interface PaymentRequest {
   id: string;
   reference: string;
@@ -123,7 +141,13 @@ export interface Notification {
   userId: string;
   title: string;
   body: string;
-  kind: "transfer" | "savings" | "request" | "account" | "card" | "system";
+  kind:
+    | "transfer"
+    | "savings"
+    | "request"
+    | "account"
+    | "card"
+    | "system";
   read: boolean;
   createdAt: string;
 }
@@ -174,4 +198,6 @@ export interface DbState {
   seq: number;
 }
 
-export type Result<T = void> = { ok: true; data: T } | { ok: false; error: string };
+export type Result<T = void> =
+  | { ok: true; data: T }
+  | { ok: false; error: string };
